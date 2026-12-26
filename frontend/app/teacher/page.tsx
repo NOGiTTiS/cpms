@@ -19,6 +19,8 @@ import { formatDate, formatScore, compareRooms } from "@/lib/utils"
 import { toast } from "sonner"
 import { Modal } from "@/components/ui/modal"
 import ExportScoreDialog from "@/components/ExportScoreDialog"
+import { AnnouncementBanner } from "@/components/announcements/announcement-banner"
+import { AnnouncementBoard } from "@/components/announcements/announcement-board"
 import { 
   ListOrdered, 
   TableProperties, 
@@ -445,7 +447,7 @@ export default function TeacherPage() {
 
   return (
     <DashboardLayout allowedRoles={["TEACHER", "ADMIN"]} defaultTab="queue">
-      {({ activeTab }) => {
+      {({ activeTab, setActiveTab }) => {
         if (isLoading) {
           return (
             <div className="flex flex-col items-center justify-center p-12 space-y-3">
@@ -529,6 +531,8 @@ export default function TeacherPage() {
               {/* ==================== TAB 1: QUEUE ==================== */}
               {activeTab === "queue" && (
                 <div className="space-y-4">
+                  <AnnouncementBanner onViewAll={() => setActiveTab("announcements")} />
+
                   <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3">
                     <div>
                       <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
@@ -1257,6 +1261,17 @@ export default function TeacherPage() {
                     </div>
                   )}
                 </div>
+              )}
+
+              {/* ==================== TAB: ANNOUNCEMENTS ==================== */}
+              {activeTab === "announcements" && (
+                <AnnouncementBoard
+                  role="TEACHER"
+                  canManage={true}
+                  currentUserId={user?.id}
+                  assignedRooms={assignedRooms}
+                  academicYears={activeYears}
+                />
               )}
 
               {/* ==================== TAB 4: EXPORT ==================== */}

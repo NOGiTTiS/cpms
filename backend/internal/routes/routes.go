@@ -64,9 +64,17 @@ func SetupRoutes(app *fiber.App, db *gorm.DB, cfg *config.Config) {
 	settingsGroup := api.Group("/settings")
 	settingsGroup.Get("/public", adminCtrl.GetPublicSettings)
 
+	api.Get("/announcements/public", announcementCtrl.ListPublicAnnouncements)
+
 	announcementGroup := api.Group("/announcements")
 	announcementGroup.Use(middleware.AuthRequired(cfg))
 	announcementGroup.Get("/", announcementCtrl.ListAnnouncements)
+	announcementGroup.Post("/", middleware.TeacherGuard(), announcementCtrl.CreateAnnouncement)
+	announcementGroup.Put("/:id", middleware.TeacherGuard(), announcementCtrl.UpdateAnnouncement)
+	announcementGroup.Patch("/:id/pin", middleware.TeacherGuard(), announcementCtrl.TogglePinAnnouncement)
+	announcementGroup.Patch("/:id/status", middleware.TeacherGuard(), announcementCtrl.ToggleStatusAnnouncement)
+	announcementGroup.Delete("/:id", middleware.TeacherGuard(), announcementCtrl.DeleteAnnouncement)
+	announcementGroup.Post("/upload-attachment", middleware.TeacherGuard(), announcementCtrl.UploadAttachment)
 
 	academicYearsGroup := api.Group("/academic-years")
 	academicYearsGroup.Use(middleware.AuthRequired(cfg))

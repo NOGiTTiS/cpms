@@ -15,7 +15,9 @@ import {
 } from "@/types";
 import { formatDate, formatScore } from "@/lib/utils";
 import { toast } from "sonner";
-import { Modal } from "@/components/ui/modal";
+import { Modal } from "@/components/ui/modal"
+import { AnnouncementBanner } from "@/components/announcements/announcement-banner"
+import { AnnouncementBoard } from "@/components/announcements/announcement-board"
 import { 
   Users, 
   Plus, 
@@ -786,6 +788,9 @@ export default function StudentPage() {
                   </div>
                 </div>
 
+                {/* Latest Announcements Banner */}
+                <AnnouncementBanner onViewAll={() => setActiveTab("announcements")} />
+
                 {/* Group Details */}
                 {group ? (
                   <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -949,6 +954,11 @@ export default function StudentPage() {
                   </div>
                 )}
               </div>
+            )}
+
+            {/* ==================== TAB: ANNOUNCEMENTS ==================== */}
+            {activeTab === "announcements" && (
+              <AnnouncementBoard role="STUDENT" canManage={false} />
             )}
 
             {/* ==================== TAB 2: MILESTONES ==================== */}

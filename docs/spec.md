@@ -400,4 +400,16 @@ erDiagram
 - [x] Push ซอร์สโค้ดและเอกสารทั้งหมดขึ้น GitHub Repository (`https://github.com/NOGiTTiS/CPMS.git`)
 - [x] จัดทำเอกสารสรุปผลการทำงาน (Walkthrough Document, Handover Summary) และคู่มือสเปกระบบฉบับสมบูรณ์
 
+---
+
+### 📌 Phase 4.2: ระบบประกาศ/ประชาสัมพันธ์ และแก้ไขบั๊กสวิตช์ Telegram (Announcements & Telegram Master Switch Fix)
+- [x] แก้ไขบั๊ก Telegram (`internal/services/telegram.go` และ `admin_controller.go`) ให้เคารพค่า `telegram_bot_enabled` อย่างเคร่งครัด และไม่คืนชีพคีย์เก่า `telegram_api_token` หรือ `.env` เมื่อแอดมินล้างค่า
+- [x] เพิ่ม Unit Tests สำหรับ Telegram (`internal/services/telegram_test.go`)
+- [x] ขยาย Model `Announcement` และ Backward-compatible AutoMigrate (Priority, TargetRole, TargetRoom, AcademicYear, IsActive, IsPublic, AttachmentPath/Name, LinkURL/Label, PublishAt, ExpiresAt)
+- [x] พัฒนา API `/api/announcements/public` และ Authenticated CRUD / Toggle Pin / Toggle Status / Upload Attachment (<= 10MB, Magic Bytes check, Ownership Guard สำหรับ Admin และ Teacher, Activity Log, Escape HTML สำหรับ Telegram)
+- [x] รองรับไฟล์แนบในโฟลเดอร์ `announcements/` และ MIME types `.webp`, `.xlsx`, `.xls` ใน `DownloadFile`
+- [x] เพิ่ม Unit Tests สำหรับ Announcement Controller (`internal/controllers/announcement_controller_test.go`)
+- [x] พัฒนา Frontend Components ใน `components/announcements/` (Strictly no semicolons): `announcement-helpers.ts`, `announcement-detail-modal.tsx`, `announcement-form-modal.tsx`, `announcement-board.tsx`, `announcement-banner.tsx`, `announcement-popup.tsx`, `public-announcements.tsx`
+- [x] เพิ่มเมนู `"ประกาศ/ประชาสัมพันธ์"` ใน `Sidebar`, ติดตั้ง `AnnouncementPopup` ใน `DashboardLayout`, เพิ่ม `PublicAnnouncements` บนหน้า `/login`, และแสดง `AnnouncementBanner` + `AnnouncementBoard` ครบทั้งหน้า Admin, Teacher, และ Student
+
 

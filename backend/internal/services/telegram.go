@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"strings"
 	"time"
 
 	"tunorth-cpms-backend/internal/config"
@@ -25,32 +26,61 @@ func NewTelegramService(db *gorm.DB, cfg *config.Config) *TelegramService {
 	return &TelegramService{db: db, cfg: cfg}
 }
 
-func (s *TelegramService) GetTelegramCredentials() (token, chatID string, enabled bool) {
-	// Check database system_settings first
-	var enabledSetting, tokenSetting, chatSetting models.SystemSetting
-	_ = s.db.Where("key = ?", "telegram_bot_enabled").First(&enabledSetting).Error
-	_ = s.db.Where("key = ?", "telegram_bot_token").First(&tokenSetting).Error
-	if tokenSetting.Value == "" {
-		_ = s.db.Where("key = ?", "telegram_api_token").First(&tokenSetting).Error
+func isTelegramEnabledValue(val string) bool {
+	switch strings.ToLower(strings.TrimSpace(val)) {
+	case "true", "1", "on":
+		return true
+	default:
+		return false
 	}
-	_ = s.db.Where("key = ?", "telegram_chat_id").First(&chatSetting).Error
+}
 
-	enabled = enabledSetting.Value == "true" || enabledSetting.Value == "1"
-	token = tokenSetting.Value
-	chatID = chatSetting.Value
+func resolveTelegramCredentials(
+	enabledFound bool, enabledVal string,
+	botTokenFound bool, botTokenVal string,
+	legacyTokenFound bool, legacyTokenVal string,
+	chatFound bool, chatVal string,
+	envToken string, envChatID string,
+) (token, chatID string, enabled bool) {
+	enabled = enabledFound && isTelegramEnabledValue(enabledVal)
 
-	// Fallback to environment variables if empty
-	if token == "" {
-		token = s.cfg.TelegramBotToken
+	if botTokenFound {
+		token = strings.TrimSpace(botTokenVal)
+	} else if legacyTokenFound && strings.TrimSpace(legacyTokenVal) != "" {
+		token = strings.TrimSpace(legacyTokenVal)
+	} else {
+		token = strings.TrimSpace(envToken)
 	}
-	if chatID == "" {
-		chatID = s.cfg.TelegramChatID
-	}
-	if !enabled && token != "" && chatID != "" {
-		enabled = true
+
+	if chatFound {
+		chatID = strings.TrimSpace(chatVal)
+	} else {
+		chatID = strings.TrimSpace(envChatID)
 	}
 
 	return token, chatID, enabled
+}
+
+func (s *TelegramService) GetTelegramCredentials() (token, chatID string, enabled bool) {
+	var enabledSetting, botTokenSetting, legacyTokenSetting, chatSetting models.SystemSetting
+	enabledFound := s.db.Where("key = ?", "telegram_bot_enabled").First(&enabledSetting).Error == nil
+	botTokenFound := s.db.Where("key = ?", "telegram_bot_token").First(&botTokenSetting).Error == nil
+	legacyTokenFound := s.db.Where("key = ?", "telegram_api_token").First(&legacyTokenSetting).Error == nil
+	chatFound := s.db.Where("key = ?", "telegram_chat_id").First(&chatSetting).Error == nil
+
+	var envToken, envChatID string
+	if s.cfg != nil {
+		envToken = s.cfg.TelegramBotToken
+		envChatID = s.cfg.TelegramChatID
+	}
+
+	return resolveTelegramCredentials(
+		enabledFound, enabledSetting.Value,
+		botTokenFound, botTokenSetting.Value,
+		legacyTokenFound, legacyTokenSetting.Value,
+		chatFound, chatSetting.Value,
+		envToken, envChatID,
+	)
 }
 
 func (s *TelegramService) SendAsync(message string) {

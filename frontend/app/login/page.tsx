@@ -1,11 +1,12 @@
 "use client"
 
-import { useState, useEffect, Suspense } from "react"
+import { useState, useEffect, useCallback, Suspense } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useAuthStore } from "@/store/useAuthStore"
 import { api } from "@/lib/api"
 import { LoginResponse } from "@/types"
 import { ThemeToggle } from "@/components/theme-toggle"
+import { PublicAnnouncements } from "@/components/announcements/public-announcements"
 import { toast } from "sonner"
 import { LogIn, GraduationCap, ShieldCheck, Lock, User as UserIcon } from "lucide-react"
 
@@ -195,6 +196,11 @@ export default function LoginPage() {
   const [systemName, setSystemName] = useState("TU-North CPMS")
   const [instituteName, setInstituteName] = useState("โรงเรียนเตรียมอุดมศึกษา ภาคเหนือ")
   const [siteCopyright, setSiteCopyright] = useState("© 2026 TU-North Computer Department")
+  const [hasPublicAnnouncements, setHasPublicAnnouncements] = useState(false)
+
+  const handlePublicAnnouncementsLoaded = useCallback((count: number) => {
+    setHasPublicAnnouncements(count > 0)
+  }, [])
 
   useEffect(() => {
     api.get<{ data?: Record<string, string> }>("/settings/public")
@@ -235,16 +241,28 @@ export default function LoginPage() {
         <ThemeToggle />
       </header>
 
-      {/* Main Login Card */}
+      {/* Main Login Card & Public Announcements */}
       <main className="flex-1 flex items-center justify-center p-4 sm:p-6">
-        <div className="max-w-md w-full space-y-6">
-          <Suspense fallback={
-            <div className="bg-white dark:bg-slate-900 p-8 rounded-3xl text-center text-xs text-slate-500 dark:text-slate-400">
-              กำลังโหลดฟอร์มเข้าสู่ระบบ...
-            </div>
-          }>
-            <LoginForm />
-          </Suspense>
+        <div
+          className={
+            hasPublicAnnouncements
+              ? "max-w-5xl w-full grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
+              : "max-w-md w-full space-y-6"
+          }
+        >
+          <div className={hasPublicAnnouncements ? "lg:col-span-5" : "w-full"}>
+            <Suspense fallback={
+              <div className="bg-white dark:bg-slate-900 p-8 rounded-3xl text-center text-xs text-slate-500 dark:text-slate-400">
+                กำลังโหลดฟอร์มเข้าสู่ระบบ...
+              </div>
+            }>
+              <LoginForm />
+            </Suspense>
+          </div>
+
+          <div className={hasPublicAnnouncements ? "lg:col-span-7" : "hidden"}>
+            <PublicAnnouncements onLoaded={handlePublicAnnouncementsLoaded} />
+          </div>
         </div>
       </main>
 

@@ -165,6 +165,11 @@ D:\TUNorth
   - [x] ปรับปรุงฝั่งนักเรียน ล็อกขั้นตอนที่ผ่านแล้ว (`APPROVED`) ป้องกันส่งซ้ำ และไฮไลต์คอมเมนต์งานที่ต้องแก้ไข (`REJECTED`)
   - [x] ปรับปรุง Backend `DownloadFile` ค้นหา Path ละเอียด, รองรับ Inline PDF Preview, และหน้าแจ้งเตือน HTML สวยงามกรณีไม่มีไฟล์จริง
   - [x] บันทึกเอกสารความต้องการและโซลูชันใน [`docs/review_and_download_fix_notes.md`](docs/review_and_download_fix_notes.md)
+- [x] **Phase 4.2: ระบบประกาศ/ประชาสัมพันธ์ และแก้ไขบั๊กสวิตช์ Telegram (Announcements & Telegram Fix)** *(Completed & Verified)*
+  - [x] แก้ไขบั๊ก `telegram.go` ที่บังคับเปิดแจ้งเตือนเมื่อมี Token/ChatID แม้ปิด `telegram_bot_enabled` และซิงค์ล้างคีย์เก่า `telegram_api_token` ใน `admin_controller.go`
+  - [x] ขยาย Model `Announcement` (ระดับความสำคัญ `NORMAL`/`IMPORTANT`/`URGENT`, กลุ่มเป้าหมาย Role/ห้อง/ปีการศึกษา, ฉบับร่าง/เผยแพร่, สาธารณะหน้า Login, รูปโปสเตอร์/ไฟล์แนบ <= 10MB, ลิงก์ภายนอก, วันเริ่ม-หมดอายุ)
+  - [x] พัฒนา Backend API `/api/announcements/public` และ CRUD/Toggle/Upload พร้อมตรวจสอบสิทธิ์ความเป็นเจ้าของ (Admin ทั้งหมด, Teacher เฉพาะของตนเอง), Magic Bytes, Activity Logs, และ Escape HTML ก่อนส่ง Telegram
+  - [x] พัฒนา Frontend Components ใน `components/announcements/` (Board, Banner, Popup พร้อมปุ่มรับทราบไม่แสดงซ้ำ, Public Login Board, Detail Modal, Form Modal) และเพิ่มเมนู `"ประกาศ/ประชาสัมพันธ์"` ใน Sidebar ครบทั้ง 3 บทบาท
 
 ---
 

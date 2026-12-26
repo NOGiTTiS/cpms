@@ -3,8 +3,9 @@
 import React, { useState } from "react";
 import { AuthGuard } from "@/components/auth-guard";
 import { Navbar } from "@/components/layout/navbar";
-import { Sidebar } from "@/components/layout/sidebar";
-import { Role } from "@/types";
+import { Sidebar } from "@/components/layout/sidebar"
+import { AnnouncementPopup } from "@/components/announcements/announcement-popup"
+import { Role } from "@/types"
 
 interface DashboardLayoutProps {
   children: (props: { activeTab: string; setActiveTab: (tab: string) => void }) => React.ReactNode;
@@ -42,6 +43,8 @@ export function DashboardLayout({
             </div>
           </main>
         </div>
+
+        <AnnouncementPopup onViewAll={() => setActiveTab("announcements")} />
       </div>
     </AuthGuard>
   );

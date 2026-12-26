@@ -19,7 +19,9 @@ import {
 import { formatDate, compareRooms } from "@/lib/utils"
 import { toast } from "sonner";
 import { Modal } from "@/components/ui/modal";
-import ExportScoreDialog from "@/components/ExportScoreDialog";
+import ExportScoreDialog from "@/components/ExportScoreDialog"
+import { AnnouncementBanner } from "@/components/announcements/announcement-banner"
+import { AnnouncementBoard } from "@/components/announcements/announcement-board"
 import { applyThemeColors, DEFAULT_DAY_COLORS, resolveEffectiveThemeColor } from "@/components/dynamic-branding";
 import { 
   Users, 
@@ -1569,7 +1571,7 @@ export default function AdminPage() {
 
   return (
     <DashboardLayout allowedRoles={["ADMIN"]} defaultTab="overview">
-      {({ activeTab }) => {
+      {({ activeTab, setActiveTab }) => {
         if (isLoading) {
           return (
             <div className="flex flex-col items-center justify-center p-12 space-y-3">
@@ -1638,7 +1640,20 @@ export default function AdminPage() {
                     <span className="text-[10px] text-amber-600 font-medium">ข้อประเมิน</span>
                   </div>
                 </div>
+
+                {/* Latest Announcements Banner */}
+                <AnnouncementBanner onViewAll={() => setActiveTab("announcements")} />
               </div>
+            )}
+
+            {/* ==================== TAB: ANNOUNCEMENTS ==================== */}
+            {activeTab === "announcements" && (
+              <AnnouncementBoard
+                role="ADMIN"
+                canManage={true}
+                currentUserId={user?.id}
+                academicYears={academicYears}
+              />
             )}
 
             {/* ==================== TAB 2: USERS ==================== */}

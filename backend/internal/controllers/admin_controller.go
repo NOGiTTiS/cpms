@@ -878,8 +878,8 @@ func (ac *AdminController) GetSettings(c *fiber.Ctx) error {
 		settingsMap[s.Key] = s.Value
 	}
 
-	// Legacy fallback support for telegram_bot_token if only telegram_api_token is present
-	if settingsMap["telegram_bot_token"] == "" && settingsMap["telegram_api_token"] != "" {
+	// Legacy fallback support for telegram_bot_token only when telegram_bot_token row is absent
+	if _, hasBotToken := settingsMap["telegram_bot_token"]; !hasBotToken && settingsMap["telegram_api_token"] != "" {
 		settingsMap["telegram_bot_token"] = settingsMap["telegram_api_token"]
 	}
 
@@ -1058,6 +1058,11 @@ func (ac *AdminController) UpdateSettings(c *fiber.Ctx) error {
 				settingsToUpdate[k] = fmt.Sprint(v)
 			}
 		}
+	}
+
+	// Keep legacy telegram_api_token in sync so clearing/updating telegram_bot_token never resurrects stale tokens
+	if val, ok := settingsToUpdate["telegram_bot_token"]; ok {
+		settingsToUpdate["telegram_api_token"] = val
 	}
 
 	for k, v := range settingsToUpdate {

@@ -130,15 +130,30 @@ export interface TeacherAssignment {
   teacher?: User
 }
 
+export type AnnouncementPriority = "NORMAL" | "IMPORTANT" | "URGENT"
+export type AnnouncementTargetRole = "ALL" | "STUDENT" | "TEACHER"
+
 export interface Announcement {
   id: string
   title: string
-  content: string
+  content?: string | null
+  priority: AnnouncementPriority
+  target_role: AnnouncementTargetRole
+  target_room?: string | null
+  academic_year?: string | null
   is_pinned: boolean
-  created_by: string
+  is_active: boolean
+  is_public: boolean
+  attachment_path?: string | null
+  attachment_name?: string | null
+  link_url?: string | null
+  link_label?: string | null
+  publish_at?: string | null
+  expires_at?: string | null
+  created_by?: string | null
   created_at: string
   updated_at?: string
-  author?: User
+  creator?: User | null
 }
 
 export interface AcademicYear {

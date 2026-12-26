@@ -16,7 +16,8 @@ import {
   Sparkles,
   School,
   FolderKanban,
-  CalendarRange
+  CalendarRange,
+  Megaphone
 } from "lucide-react";
 import { useAuthStore } from "@/store/useAuthStore";
 import { cn } from "@/lib/utils";
@@ -44,6 +45,7 @@ export function Sidebar({ activeTab, setActiveTab, isOpen, onCloseMobile }: Side
     if (user.role === "ADMIN") {
       return [
         { id: "overview", label: "ภาพรวมระบบ", icon: LayoutDashboard },
+        { id: "announcements", label: "ประกาศ/ประชาสัมพันธ์", icon: Megaphone },
         { id: "academic-years", label: "จัดการปีการศึกษา", icon: CalendarRange },
         { id: "users", label: "จัดการผู้ใช้", icon: Users },
         { id: "rooms", label: "มอบหมายห้องเรียนครู", icon: School },
@@ -58,6 +60,7 @@ export function Sidebar({ activeTab, setActiveTab, isOpen, onCloseMobile }: Side
     if (user.role === "TEACHER") {
       return [
         { id: "queue", label: "คิวงานรอตรวจ", icon: ListOrdered },
+        { id: "announcements", label: "ประกาศ/ประชาสัมพันธ์", icon: Megaphone },
         { id: "matrix", label: "ตารางสรุปงานห้องเรียน", icon: TableProperties },
         { id: "defense", label: "กรรมการประเมิน", icon: Award },
         { id: "export", label: "ส่งออกคะแนน", icon: FileSpreadsheet },
@@ -67,6 +70,7 @@ export function Sidebar({ activeTab, setActiveTab, isOpen, onCloseMobile }: Side
     // STUDENT
     return [
       { id: "group", label: "กลุ่มโครงงาน & สมาชิก", icon: Users },
+      { id: "announcements", label: "ประกาศ/ประชาสัมพันธ์", icon: Megaphone },
       { id: "milestones", label: "ขั้นตอนส่งงาน & ส่งมอบ", icon: Send },
       { id: "defense", label: "จองรอบนำเสนอโครงงาน", icon: CalendarCheck },
       { id: "scores", label: "สรุปผลการประเมิน", icon: Sparkles },

@@ -758,6 +758,8 @@ func (ssc *StepSubmissionController) DownloadFile(c *fiber.Ctx) error {
 		filepath.Join(ssc.cfg.UploadDir, "avatars", strings.TrimPrefix(cleanPath, "avatars/")),
 		filepath.Join(ssc.cfg.UploadDir, "templates", cleanPath),
 		filepath.Join(ssc.cfg.UploadDir, "templates", strings.TrimPrefix(cleanPath, "templates/")),
+		filepath.Join(ssc.cfg.UploadDir, "announcements", cleanPath),
+		filepath.Join(ssc.cfg.UploadDir, "announcements", strings.TrimPrefix(cleanPath, "announcements/")),
 		filepath.Join(ssc.cfg.UploadDir, "legacy", cleanPath),
 		filepath.Join(ssc.cfg.UploadDir, "legacy", cleanNoUploads),
 		filepath.Join("./uploads", cleanPath),
@@ -790,11 +792,19 @@ func (ssc *StepSubmissionController) DownloadFile(c *fiber.Ctx) error {
 				c.Set("Content-Type", "image/png")
 			case ".jpg", ".jpeg":
 				c.Set("Content-Type", "image/jpeg")
+			case ".webp":
+				c.Set("Content-Type", "image/webp")
 			case ".docx":
 				c.Set("Content-Type", "application/vnd.openxmlformats-officedocument.wordprocessingml.document")
 				c.Set("Content-Disposition", fmt.Sprintf("attachment; filename=\"%s\"", fileName))
 			case ".doc":
 				c.Set("Content-Type", "application/msword")
+				c.Set("Content-Disposition", fmt.Sprintf("attachment; filename=\"%s\"", fileName))
+			case ".xlsx":
+				c.Set("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+				c.Set("Content-Disposition", fmt.Sprintf("attachment; filename=\"%s\"", fileName))
+			case ".xls":
+				c.Set("Content-Type", "application/vnd.ms-excel")
 				c.Set("Content-Disposition", fmt.Sprintf("attachment; filename=\"%s\"", fileName))
 			case ".pptx":
 				c.Set("Content-Type", "application/vnd.openxmlformats-officedocument.presentationml.presentation")
